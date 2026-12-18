@@ -1,180 +1,163 @@
-# LogWatch – Log Monitoring & Alert System
+# LogWatch — Real-Time Log Monitoring & Alerting System
 
-LogWatch is a local, real-time log monitoring, error pattern aggregation, rule-based anomaly detection, and alerting system built with **Python 3.11+**, **FastAPI**, **SQLAlchemy**, **Watchdog**, **MySQL 8.0+**, and **Chart.js**.
+LogWatch is a local log monitoring, recurring error aggregation, rule-based anomaly detection, and alerting platform built with Python, FastAPI, SQLAlchemy, Watchdog, MySQL 8.0+, and Chart.js.
 
-All monitored files, parsed log entries, recurring error patterns, anomalies, alerts, rules, and settings are persisted exclusively in **MySQL**.
+![LogWatch Overview Dashboard](screenshots/dashboard.png)
 
----
+## Overview
 
-## Features
+LogWatch continuously monitors `.log` and `.txt` files, incrementally parses newly appended lines without duplicating previously processed entries, normalizes variable tokens to group recurring failures, evaluates statistical sliding-window rules to detect anomalies, generates actionable alerts, and streams live updates to a dark-themed observability dashboard over Server-Sent Events (SSE).
 
-- **Continuous Multi-File Monitoring**: Uses `watchdog` plus a resilient polling fallback to tail `.log` and `.txt` files in real time, persist byte read offsets across restarts, and handle truncation/file rotation and missing/deleted files gracefully.
-- **Automatic Severity Detection**: Classifies entries into `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`, and `UNKNOWN` across varied formats (`ERROR`, `[ERROR]`, `Error:`, `FATAL`, `WARN`, etc.).
-- **Recurring Error Grouping**: Normalizes variable tokens (IDs, IPs, UUIDs, hex values, timestamps) to group identical recurring failures into `ErrorPattern` records without collapsing unrelated errors.
-- **Rule-Based Statistical Anomaly Detection**:
-  - `CRITICAL_EVENT`: Immediate detection on `CRITICAL` / `FATAL` entries.
-  - `ERROR_SPIKE`: High volume of `ERROR`/`CRITICAL` entries inside a configurable time window.
-  - `WARNING_SPIKE`: Unusual surge in `WARNING` entries inside a configurable time window.
-  - `REPEATED_ERROR`: Same normalized error repeating above threshold within a time window.
-  - `SUSPICIOUS_ACTIVITY`: Repeated failed logins, unauthorized access, or security warnings.
-  - `ERROR_THRESHOLD`: Cumulative error threshold per monitored file.
-- **Alert System**: Automatic alert generation with severity/type filtering, acknowledgment (`Acknowledge` / `Acknowledge All`), archiving/cleanup, and optional SMTP email notifications.
-- **Search, Filtering & Pagination**: Case-insensitive keyword search combined with severity, source file, category, and date/time range filters.
-- **Dark Observability Dashboard**: Interactive dark-themed UI with live Server-Sent Events (SSE) updates and Chart.js visualizations (Severity Distribution, Errors Over Time, Alerts Over Time, Top Recurring Errors).
+All monitored files, log entries, error patterns, anomalies, alerts, rules, and application settings are persisted in **MySQL 8.0+**.
 
----
+## Key Features
 
-## Technologies Used
+- **Incremental Multi-File Monitoring:** Combines `watchdog` filesystem events with a resilient polling fallback, tracks byte offsets (`last_read_position`) across restarts, detects log rotation/truncation via header hashes, and handles missing or unreadable files gracefully.
+- **Automatic Severity Classification & Categorization:** Parses structured and unstructured log lines, detecting `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`, and `UNKNOWN` levels across common formats (`ERROR`, `[ERROR]`, `Error:`, `FATAL`, `WARN`, etc.).
+- **Recurring Error Pattern Aggregation:** Normalizes variable tokens (IDs, IP addresses, UUIDs, hex strings, timestamps) to group identical failures into `ErrorPattern` records without collapsing distinct errors.
+- **Rule-Based Statistical Anomaly Detection:** Evaluates sliding time windows and thresholds persisted in `monitoring_rules`:
+  - `CRITICAL_EVENT` — Immediate detection on `CRITICAL` / `FATAL` entries.
+  - `ERROR_SPIKE` — High volume of `ERROR`/`CRITICAL` entries within a configured window.
+  - `WARNING_SPIKE` — Surge in `WARNING` entries within a configured window.
+  - `REPEATED_ERROR` — Same normalized error repeating above threshold within a window.
+  - `SUSPICIOUS_ACTIVITY` — Repeated authentication failures, unauthorized access, or security warnings.
+  - `ERROR_THRESHOLD` — Cumulative error threshold per monitored file.
+- **Alert Lifecycle & Optional Email Notifications:** Generates deduplicated alerts with cooldown support, severity/type filtering, acknowledgment (`Acknowledge` / `Acknowledge All`), archiving/cleanup, and optional SMTP notifications.
+- **Live Observability Dashboard & Search API:** Multi-page UI (`/`, `/logs`, `/errors`, `/alerts`, `/anomalies`, `/files`, `/settings`) with real-time SSE streaming, Chart.js visualizations, and keyword/severity/file/time-range filtering.
 
-- **Backend**: Python 3.11+, FastAPI, Uvicorn, SQLAlchemy 2.0, Pydantic v2, Watchdog, python-dotenv
-- **Database**: MySQL 8.0+, PyMySQL
-- **Frontend**: HTML5, CSS3, Vanilla JavaScript, Chart.js 4
-- **Testing**: Pytest, HTTPX
+## Technology Stack
 
----
+- **Backend:** Python 3.11+, FastAPI, Uvicorn, SQLAlchemy 2.0, Pydantic v2, pydantic-settings, Watchdog, python-dotenv
+- **Database:** MySQL 8.0+, PyMySQL
+- **Frontend:** Jinja2 templates, HTML5, CSS3, Vanilla JavaScript, Chart.js 4, Server-Sent Events (SSE)
+- **Testing:** Pytest, HTTPX (`fastapi.testclient`)
 
-## Architecture & Project Structure
+## Architecture
 
 ```text
 LogWatch/
 ├── app/
-│   ├── main.py                  # FastAPI entrypoint, lifespan, HTML routes
-│   ├── api/routes/              # REST API + SSE stream endpoints
-│   ├── core/                    # Settings (.env) & logging config
-│   ├── database/                # MySQL engine, ORM models, auto-initializer
+│   ├── main.py                  # FastAPI app factory, lifespan startup/shutdown, HTML routes
+│   ├── api/routes/              # REST API endpoints (dashboard, logs, errors, alerts, anomalies, files, settings) + SSE
+│   ├── core/
+│   │   ├── config.py            # Typed Settings loaded from .env / environment variables
+│   │   └── logging_config.py    # Application logging setup
+│   ├── database/
+│   │   ├── database.py          # SQLAlchemy engine, pooling, session & health check
+│   │   ├── init_db.py           # Auto database/table creation & default rule seeding
+│   │   └── models.py            # ORM models (7 tables)
 │   ├── schemas/                 # Pydantic request/response schemas
-│   ├── services/                # Parser, monitor, detectors, alerts, stats
-│   ├── static/                  # Dark-theme CSS & frontend JS controllers
-│   └── templates/               # Jinja2 HTML pages
-├── monitored_logs/              # Sample .log files monitored out of the box
-├── scripts/init_database.sql    # Manual MySQL 8.0+ SQL initialization script
-├── tests/                       # Pytest unit & MySQL integration tests
-├── .env.example
+│   ├── services/
+│   │   ├── file_monitor.py      # Watchdog observer + polling loop with byte-offset tracking
+│   │   ├── log_parser.py        # Severity extraction, categorization & message normalization
+│   │   ├── log_processor.py     # Ingestion pipeline, deduplication & SSE broadcaster
+│   │   ├── error_detector.py    # ErrorPattern aggregation
+│   │   ├── anomaly_detector.py  # Sliding-window rule evaluation
+│   │   ├── alert_manager.py     # Alert generation, cooldowns, ack/archive & optional SMTP
+│   │   └── statistics.py        # Time-series and KPI dashboard queries
+│   ├── static/                  # CSS & page JS controllers
+│   └── templates/               # Jinja2 HTML views
+├── monitored_logs/              # Sample .log files monitored by default
+├── scripts/init_database.sql    # Optional manual MySQL initialization script
+├── tests/                       # Unit and MySQL integration tests
+├── screenshots/                 # Captured dashboard screenshot
+├── .env.example                 # Safe placeholder environment configuration
 ├── pytest.ini
 ├── requirements.txt
-├── run.py
-└── start.bat
+├── run.py                       # Pre-flight MySQL check + Uvicorn launcher
+└── start.bat                    # Windows launcher
 ```
 
----
+### MySQL Schema Summary
 
-## Prerequisites & Setup (Windows 11)
+- `monitored_files` — Tracked paths, active flags, `last_read_position`, header hash for rotation detection, and status.
+- `log_entries` — Parsed entries with timestamp, severity, category, raw/normalized messages, byte offset, and unique `dedup_key`.
+- `error_patterns` — Aggregated recurring error signatures per file with `occurrence_count`, `first_seen`, and `last_seen`.
+- `anomalies` — Detected rule violations linked to monitored files and optional error patterns.
+- `alerts` — Generated alerts with severity, acknowledgment timestamps, and archive state.
+- `monitoring_rules` — Thresholds, sliding time windows (seconds), and enable/disable toggles.
+- `app_settings` — Runtime configuration (poll interval, retention, alert cooldown, batch size).
 
-### 1. Python 3.11+
+## Prerequisites
 
-Verify Python is installed:
+- **Python 3.11+**
+- **MySQL 8.0+ Server** running locally (e.g., Windows service `MySQL80` on port `3306`)
+
+## Installation and Setup
+
+### 1. Clone and Create a Virtual Environment
 
 ```powershell
-python --version
-```
-
-### 2. MySQL 8.0+ Installation (Windows 11)
-
-1. Download **MySQL Installer for Windows** from [dev.mysql.com](https://dev.mysql.com/downloads/installer/) (MySQL Server 8.0 or newer).
-2. Run the installer, choose **Server only** (or Developer Default), and configure the `MySQL80` Windows service on port `3306`.
-3. Ensure the `MySQL80` service is running (from an elevated PowerShell or Services panel):
-
-```powershell
-Start-Service MySQL80
-Get-Service MySQL80
-```
-
-### 3. Create MySQL User & Databases (Optional Manual Step)
-
-LogWatch automatically creates `logwatch_db` on startup if the configured MySQL user has `CREATE DATABASE` privileges. You can also initialize both the main database and the test database manually:
-
-```powershell
-& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p < scripts\init_database.sql
-```
-
-Or create a dedicated MySQL user:
-
-```sql
-CREATE USER 'logwatch_user'@'localhost' IDENTIFIED BY 'StrongPassword123!';
-GRANT ALL PRIVILEGES ON logwatch_db.* TO 'logwatch_user'@'localhost';
-GRANT ALL PRIVILEGES ON logwatch_test_db.* TO 'logwatch_user'@'localhost';
-FLUSH PRIVILEGES;
-```
-
-### 4. Configure `.env`
-
-Copy `.env.example` to `.env` and set your MySQL credentials:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Edit `.env`:
-
-```ini
-DB_HOST=localhost
-DB_PORT=3306
-DB_NAME=logwatch_db
-DB_USER=root
-DB_PASSWORD=your_mysql_password
-DB_TEST_NAME=logwatch_test_db
-```
-
-### 5. Install Dependencies
-
-```powershell
+git clone https://github.com/hamohamed357-code/LogWatch.git
+cd LogWatch
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
----
+*(On Linux/macOS: `source venv/bin/activate`)*
 
-## Launching the Application
+### 2. Configure MySQL and Environment Variables
 
-### Option A: Using `start.bat` (Recommended on Windows)
+Copy `.env.example` to `.env` and fill in your local MySQL credentials (never commit `.env`):
 
-Double-click `start.bat` or run it from Command Prompt / PowerShell:
+```powershell
+Copy-Item .env.example .env
+```
+
+Example `.env` configuration (matches `.env.example`):
+
+```ini
+# MySQL Database Configuration (Required)
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=logwatch_db
+DB_USER=root
+DB_PASSWORD=your_password
+
+# Separate MySQL Database for Automated Tests (Never point tests to logwatch_db)
+DB_TEST_NAME=logwatch_test_db
+
+# Application Server Settings
+APP_HOST=127.0.0.1
+APP_PORT=8000
+APP_LOG_LEVEL=INFO
+MONITOR_INTERVAL_SECONDS=2.0
+MONITORED_LOGS_DIR=./monitored_logs
+
+# Optional Email Alert Notifications (SMTP) - App works fully with SMTP_ENABLED=false
+SMTP_ENABLED=false
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USE_TLS=true
+SMTP_USER=
+SMTP_PASSWORD=
+SMTP_FROM=
+SMTP_TO=
+```
+
+On startup, LogWatch automatically creates `logwatch_db` and its tables if the configured MySQL user has `CREATE DATABASE` privileges. Alternatively, you can run `scripts/init_database.sql` manually against MySQL.
+
+### 3. Run the Application
+
+```bash
+python run.py
+```
+
+Or on Windows:
 
 ```bat
 start.bat
 ```
 
-### Option B: Manual Launch
+Open **http://127.0.0.1:8000** in your browser. Health status is exposed at `GET /api/health`.
 
-```powershell
-.\venv\Scripts\Activate.ps1
-python run.py
+## Testing
+
+The test suite uses the separate `DB_TEST_NAME` MySQL database (`logwatch_test_db` by default) so development data in `logwatch_db` is untouched. Ensure MySQL 8.0+ is running and `.env` is configured, then run:
+
+```bash
+pytest -v
 ```
 
-Open your browser to:
-
-**http://127.0.0.1:8000**
-
----
-
-## Usage Guide
-
-- **Adding Monitored Files**: Open **Monitored Files** (`/files`), enter a `.log`/`.txt` file path or a directory path, choose whether to read from the beginning, and click **Add to Monitor**.
-- **Alert Rules & Thresholds**: Open **Settings** (`/settings`) to tune `ERROR_SPIKE`, `WARNING_SPIKE`, `REPEATED_ERROR`, `CRITICAL_EVENT`, `SUSPICIOUS_ACTIVITY`, and `ERROR_THRESHOLD` thresholds and time windows (in seconds).
-- **Anomaly Detection**: All detections are deterministic, statistical, and rule-based over sliding time windows persisted in MySQL.
-
----
-
-## Database Schema Overview
-
-- `monitored_files`: Registered file paths, active state, byte `last_read_position`, header hash for rotation detection, status.
-- `log_entries`: Parsed entries with timestamp, severity, category, raw/normalized messages, offset, and unique `dedup_key`.
-- `error_patterns`: Aggregated recurring error signatures per file with `occurrence_count`, `first_seen`, `last_seen`, and status.
-- `anomalies`: Rule-based anomaly events linked to monitored files and optional patterns.
-- `alerts`: Generated alerts with severity, acknowledgment status/timestamp, and archive flag.
-- `monitoring_rules`: Configurable thresholds, windows, and enabled toggles.
-- `app_settings`: Persistent application settings (poll interval, alert retention, cooldown, batch size).
-
----
-
-## Running Automated Tests
-
-Automated tests use a **separate MySQL database** (`logwatch_test_db`, configured via `DB_TEST_NAME` in `.env`) and never touch `logwatch_db`.
-
-Ensure MySQL is running and `.env` is configured, then run:
-
-```powershell
-.\venv\Scripts\Activate.ps1
-pytest
-```
+*(Pure unit tests in `tests/test_log_parser.py` and connection error handling run without an active MySQL instance; database-backed integration tests require a running MySQL server and skip cleanly with setup diagnostics if MySQL is unreachable.)*

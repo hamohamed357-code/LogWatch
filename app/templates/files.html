@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+<button id="btn-scan-now" class="btn btn-secondary">Scan All Files</button>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Add Log File or Directory</h2>
+    </div>
+    <form id="add-file-form" class="filter-bar" style="margin-bottom:0;">
+        <div class="form-group" style="flex:1;min-width:280px;">
+            <label for="new-file-path">File or Directory Path (.log / .txt)</label>
+            <input type="text" id="new-file-path" placeholder="e.g. D:\LogWatch\monitored_logs\custom.log or D:\MyApp\logs" required>
+        </div>
+        <div class="form-group" style="padding-bottom:6px;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="read-from-beginning" checked>
+                Read existing contents from start
+            </label>
+        </div>
+        <button type="submit" class="btn btn-primary">Add to Monitor</button>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Registered Monitored Files</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>File Name</th>
+                    <th>Full Path</th>
+                    <th>Monitoring</th>
+                    <th>File Status</th>
+                    <th>Read Offset</th>
+                    <th>Last Modified</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="files-table-body">
+                <tr><td colspan="7" class="empty-state">Loading monitored files...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/files.js"></script>
+{% endblock %}

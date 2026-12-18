@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block topbar_actions %}
+<select id="chart-hours-select" title="Chart window">
+    <option value="24" selected>Last 24 Hours</option>
+    <option value="72">Last 72 Hours</option>
+    <option value="168">Last 7 Days</option>
+</select>
+<button id="btn-manual-scan" class="btn btn-primary">Scan Files Now</button>
+{% endblock %}
+
+{% block content %}
+<div class="kpi-grid">
+    <div class="kpi-card info">
+        <div class="kpi-label">Monitored Files</div>
+        <div id="kpi-files" class="kpi-value">0</div>
+        <div id="kpi-active-files" class="kpi-sub">0 active</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Processed Entries</div>
+        <div id="kpi-entries" class="kpi-value">0</div>
+        <div id="kpi-info-warn" class="kpi-sub">INFO: 0 | WARN: 0</div>
+    </div>
+    <div class="kpi-card danger">
+        <div class="kpi-label">Errors &amp; Critical</div>
+        <div id="kpi-errors" class="kpi-value">0</div>
+        <div id="kpi-critical-sub" class="kpi-sub">CRITICAL: 0</div>
+    </div>
+    <div class="kpi-card warning">
+        <div class="kpi-label">Active Alerts</div>
+        <div id="kpi-alerts" class="kpi-value">0</div>
+        <div id="kpi-total-alerts" class="kpi-sub">0 total</div>
+    </div>
+    <div class="kpi-card critical">
+        <div class="kpi-label">Detected Anomalies</div>
+        <div id="kpi-anomalies" class="kpi-value">0</div>
+        <div class="kpi-sub">Rule-based detections</div>
+    </div>
+</div>
+
+<div class="charts-grid">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Log Entries by Severity</h2>
+        </div>
+        <div class="chart-container">
+            <canvas id="chart-severity"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Errors Over Time</h2>
+        </div>
+        <div class="chart-container">
+            <canvas id="chart-errors-time"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Alerts Over Time</h2>
+        </div>
+        <div class="chart-container">
+            <canvas id="chart-alerts-time"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Most Frequent Recurring Errors</h2>
+        </div>
+        <div class="chart-container">
+            <canvas id="chart-top-errors"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="split-grid">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Recent Anomalies</h2>
+            <a href="/anomalies" class="btn btn-secondary btn-sm">View All</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Severity</th>
+                        <th>Source</th>
+                        <th>Detected</th>
+                    </tr>
+                </thead>
+                <tbody id="recent-anomalies-body">
+                    <tr><td colspan="4" class="empty-state">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Recent Log Activity</h2>
+            <a href="/logs" class="btn btn-secondary btn-sm">Live Stream</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Severity</th>
+                        <th>Source</th>
+                        <th>Message</th>
+                    </tr>
+                </thead>
+                <tbody id="recent-logs-body">
+                    <tr><td colspan="4" class="empty-state">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}

@@ -1,0 +1,22 @@
+2026-12-18 09:00:01 INFO Application started successfully on host app-node-01
+2026-12-18 09:00:02 DEBUG Loaded configuration profile production-local
+2026-12-18 09:01:10 INFO Worker pool initialized with 8 threads
+2026-12-18 09:02:15 WARNING High memory usage detected on worker-2 (78%)
+2026-12-18 09:02:30 WARN High memory usage detected on worker-2 (81%)
+2026-12-18 09:02:45 WARNING High memory usage detected on worker-3 (83%)
+2026-12-18 09:03:00 WARNING High memory usage detected on worker-3 (84%)
+2026-12-18 09:03:15 WARNING Cache eviction rate above baseline (85%)
+2026-12-18 09:03:30 WARN Cache eviction rate above baseline (87%)
+2026-12-18 09:03:45 WARNING GC pause time exceeded 320ms on worker-1
+2026-12-18 09:04:00 WARNING GC pause time exceeded 410ms on worker-1
+2026-12-18 09:04:15 WARNING Thread pool queue depth reached 92%
+2026-12-18 09:05:01 INFO Scheduled health check passed
+2026-12-18 09:10:12 ERROR Payment gateway timeout while processing order 10421
+2026-12-18 09:10:25 [ERROR] Payment gateway timeout while processing order 10422
+2026-12-18 09:10:39 Error: Payment gateway timeout while processing order 10425
+2026-12-18 09:10:50 ERROR Upstream billing API returned HTTP 503 Service Unavailable
+2026-12-18 09:11:02 ERROR Upstream billing API returned HTTP 503 Service Unavailable
+2026-12-18 09:11:18 ERROR Disk I/O latency exceeded threshold on volume /data
+2026-12-18 09:12:00 CRITICAL Out of memory exception in checkout-service pid 4821
+2026-12-18 09:15:30 INFO Checkout service restarted and recovered
+Unstructured diagnostic note: background telemetry heartbeat acknowledged

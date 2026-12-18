@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+<button id="btn-ack-all" class="btn btn-primary">Acknowledge All</button>
+<button id="btn-archive-ack" class="btn btn-secondary">Archive Acknowledged</button>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <form id="alert-filter-form" class="filter-bar">
+        <div class="form-group">
+            <label for="alert-severity">Severity</label>
+            <select id="alert-severity">
+                <option value="ALL">All Severities</option>
+                <option value="CRITICAL">CRITICAL</option>
+                <option value="ERROR">ERROR</option>
+                <option value="WARNING">WARNING</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="alert-type">Alert Type</label>
+            <select id="alert-type">
+                <option value="ALL">All Types</option>
+                <option value="CRITICAL_ERROR_DETECTED">Critical Error Detected</option>
+                <option value="ERROR_SPIKE_DETECTED">Error Spike Detected</option>
+                <option value="WARNING_SPIKE_DETECTED">Warning Spike Detected</option>
+                <option value="REPEATED_ERROR_DETECTED">Repeated Error Detected</option>
+                <option value="SUSPICIOUS_ACTIVITY_DETECTED">Suspicious Activity Detected</option>
+                <option value="ERROR_THRESHOLD_EXCEEDED">Error Threshold Exceeded</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="alert-ack">Status</label>
+            <select id="alert-ack">
+                <option value="ALL">All</option>
+                <option value="false">Unacknowledged Only</option>
+                <option value="true">Acknowledged Only</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Filter Alerts</button>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Alert Type</th>
+                    <th>Severity</th>
+                    <th>Description</th>
+                    <th>Source File</th>
+                    <th>Created</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="alerts-table-body">
+                <tr><td colspan="7" class="empty-state">Loading alerts...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/alerts.js"></script>
+{% endblock %}

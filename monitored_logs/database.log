@@ -1,0 +1,12 @@
+2026-12-18 09:20:00 INFO MySQL connection pool initialized (max_connections=50)
+2026-12-18 09:20:15 DEBUG Executing schema migration check v2026.12
+2026-12-18 09:21:05 WARNING Slow SQL query detected on table orders (duration=1840ms)
+2026-12-18 09:22:10 ERROR Database connection failed: timeout connecting to 10.0.12.4:3306
+2026-12-18 09:22:22 ERROR Database connection failed: timeout connecting to 10.0.12.4:3306
+2026-12-18 09:22:35 ERROR Database connection failed: timeout connecting to 10.0.12.4:3306
+2026-12-18 09:22:48 ERROR Database connection failed: timeout connecting to 10.0.12.4:3306
+2026-12-18 09:23:01 ERROR Deadlock found when trying to get lock on table inventory
+2026-12-18 09:23:14 ERROR Deadlock found when trying to get lock on table inventory
+2026-12-18 09:23:29 FATAL Primary database replica unreachable after 5 retries
+2026-12-18 09:25:00 INFO Failover completed; replica promoted to read-write primary
+2026-12-18 09:26:10 INFO Connection pool recovered (active=12, idle=38)

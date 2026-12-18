@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <form id="anom-filter-form" class="filter-bar">
+        <div class="form-group">
+            <label for="anom-type">Anomaly Type</label>
+            <select id="anom-type">
+                <option value="ALL">All Types</option>
+                <option value="ERROR_SPIKE">ERROR_SPIKE</option>
+                <option value="WARNING_SPIKE">WARNING_SPIKE</option>
+                <option value="REPEATED_ERROR">REPEATED_ERROR</option>
+                <option value="CRITICAL_EVENT">CRITICAL_EVENT</option>
+                <option value="SUSPICIOUS_ACTIVITY">SUSPICIOUS_ACTIVITY</option>
+                <option value="ERROR_THRESHOLD">ERROR_THRESHOLD</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="anom-severity">Severity</label>
+            <select id="anom-severity">
+                <option value="ALL">All Severities</option>
+                <option value="CRITICAL">CRITICAL</option>
+                <option value="ERROR">ERROR</option>
+                <option value="WARNING">WARNING</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="anom-file">Source File</label>
+            <select id="anom-file">
+                <option value="">All Files</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Filter</button>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Anomaly Type</th>
+                    <th>Severity</th>
+                    <th>Description</th>
+                    <th>Source File</th>
+                    <th>Related Events</th>
+                    <th>Detected At</th>
+                </tr>
+            </thead>
+            <tbody id="anomalies-table-body">
+                <tr><td colspan="6" class="empty-state">Loading anomalies...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/anomalies.js"></script>
+{% endblock %}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} | LogWatch</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">LW</div>
+            <div>
+                <div class="brand-title">LogWatch</div>
+                <div class="brand-subtitle">Log Monitor &amp; Alerts</div>
+            </div>
+        </div>
+        <nav class="nav-links">
+            <a href="/" class="nav-link {% if active_page == 'overview' %}active{% endif %}">
+                <span>Overview</span>
+            </a>
+            <a href="/logs" class="nav-link {% if active_page == 'logs' %}active{% endif %}">
+                <span>Live Logs</span>
+            </a>
+            <a href="/errors" class="nav-link {% if active_page == 'errors' %}active{% endif %}">
+                <span>Errors &amp; Patterns</span>
+            </a>
+            <a href="/alerts" class="nav-link {% if active_page == 'alerts' %}active{% endif %}">
+                <span>Alerts</span>
+                <span id="nav-alert-badge" class="nav-badge hidden">0</span>
+            </a>
+            <a href="/anomalies" class="nav-link {% if active_page == 'anomalies' %}active{% endif %}">
+                <span>Anomalies</span>
+            </a>
+            <a href="/files" class="nav-link {% if active_page == 'files' %}active{% endif %}">
+                <span>Monitored Files</span>
+            </a>
+            <a href="/settings" class="nav-link {% if active_page == 'settings' %}active{% endif %}">
+                <span>Settings</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div id="live-indicator" class="live-indicator">
+                <span class="live-dot"></span>
+                <span class="live-text">Live SSE</span>
+            </div>
+            <span>MySQL 8</span>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <h1>{{ page_title }}</h1>
+            <div class="topbar-actions">
+                {% block topbar_actions %}{% endblock %}
+            </div>
+        </header>
+
+        <section class="page-body">
+            {% block content %}{% endblock %}
+        </section>
+    </main>
+
+    <script src="/static/js/common.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

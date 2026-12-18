@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <form id="err-filter-form" class="filter-bar">
+        <div class="form-group" style="flex:1;min-width:200px;">
+            <label for="err-keyword">Keyword</label>
+            <input type="text" id="err-keyword" placeholder="Filter error message...">
+        </div>
+        <div class="form-group">
+            <label for="err-severity">Severity</label>
+            <select id="err-severity">
+                <option value="ALL">ERROR &amp; CRITICAL</option>
+                <option value="CRITICAL">CRITICAL Only</option>
+                <option value="ERROR">ERROR Only</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="err-file">Source File</label>
+            <select id="err-file">
+                <option value="">All Files</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="err-status">Pattern Status</label>
+            <select id="err-status">
+                <option value="ALL">All Statuses</option>
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="ACKNOWLEDGED">ACKNOWLEDGED</option>
+                <option value="RESOLVED">RESOLVED</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Apply</button>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Recurring Error Patterns (Grouped)</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Severity</th>
+                    <th>Error Message</th>
+                    <th>Source File</th>
+                    <th>Count</th>
+                    <th>First Seen</th>
+                    <th>Last Seen</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="patterns-table-body">
+                <tr><td colspan="7" class="empty-state">Loading error patterns...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Latest Individual Error Events</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Severity</th>
+                    <th>Source File</th>
+                    <th>Message</th>
+                </tr>
+            </thead>
+            <tbody id="latest-errors-body">
+                <tr><td colspan="4" class="empty-state">Loading error events...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="pattern-modal" class="modal-backdrop">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="modal-pattern-title">Pattern Details</h3>
+            <button id="modal-close-btn" class="btn btn-secondary btn-sm">Close</button>
+        </div>
+        <div id="modal-pattern-body"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/errors.js"></script>
+{% endblock %}

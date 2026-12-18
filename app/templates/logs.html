@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+<label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-secondary);">
+    <input type="checkbox" id="toggle-auto-refresh" checked>
+    Auto-refresh on new logs
+</label>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <form id="logs-filter-form" class="filter-bar">
+        <div class="form-group" style="flex:1;min-width:190px;">
+            <label for="filter-keyword">Keyword</label>
+            <input type="text" id="filter-keyword" placeholder="Search log message (case-insensitive)...">
+        </div>
+        <div class="form-group">
+            <label for="filter-severity">Severity</label>
+            <select id="filter-severity">
+                <option value="ALL">All Severities</option>
+                <option value="CRITICAL">CRITICAL</option>
+                <option value="ERROR">ERROR</option>
+                <option value="WARNING">WARNING</option>
+                <option value="INFO">INFO</option>
+                <option value="DEBUG">DEBUG</option>
+                <option value="UNKNOWN">UNKNOWN</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="filter-file">Source File</label>
+            <select id="filter-file">
+                <option value="">All Files</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="filter-category">Category</label>
+            <select id="filter-category">
+                <option value="ALL">All Categories</option>
+                <option value="DATABASE">DATABASE</option>
+                <option value="AUTHENTICATION">AUTHENTICATION</option>
+                <option value="NETWORK">NETWORK</option>
+                <option value="STORAGE">STORAGE</option>
+                <option value="MEMORY_CPU">MEMORY_CPU</option>
+                <option value="GENERAL">GENERAL</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="filter-start">From</label>
+            <input type="datetime-local" id="filter-start">
+        </div>
+        <div class="form-group">
+            <label for="filter-end">To</label>
+            <input type="datetime-local" id="filter-end">
+        </div>
+        <div class="form-group">
+            <label for="filter-page-size">Per Page</label>
+            <select id="filter-page-size">
+                <option value="25" selected>25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <button type="button" id="btn-reset-filters" class="btn btn-secondary">Reset</button>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Severity</th>
+                    <th>Source File</th>
+                    <th>Category</th>
+                    <th>Message</th>
+                </tr>
+            </thead>
+            <tbody id="logs-table-body">
+                <tr><td colspan="5" class="empty-state">Loading logs...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination">
+        <span id="logs-total-label">Loading...</span>
+        <div class="pagination-controls">
+            <button id="btn-prev-page" class="btn btn-secondary btn-sm">Previous</button>
+            <button id="btn-next-page" class="btn btn-secondary btn-sm">Next</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/logs.js"></script>
+{% endblock %}
